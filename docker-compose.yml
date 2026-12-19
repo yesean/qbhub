@@ -12,8 +12,11 @@ services:
         - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
     ports:
       - ${PGPORT}:${PGPORT}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
   node:
     image: seanye24/qbhub-node
+    restart: always
     depends_on:
       - postgres
     env_file: .env
@@ -42,3 +45,11 @@ services:
     volumes:
       - ./data/certbot/conf:/etc/letsencrypt # to save TLS certs to
       - ./data/certbot/www:/var/www/certbot # to save ACME challenges to
+
+# Named volume so Postgres data survives container recreation instead of
+# orphaning a new anonymous volume on every recreate. NOTE: on first deploy
+# this volume starts empty — restore from a pg_dump (or copy the existing
+# anonymous volume) before starting Postgres against it, or the database
+# will initialize empty. See PR description for migration steps.
+volumes:
+  postgres_data:
