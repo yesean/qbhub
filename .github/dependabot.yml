@@ -1,0 +1,73 @@
+# Dependabot version updates.
+#
+# Security updates are separate: they are driven by Dependabot alerts
+# (repo Settings -> Advanced Security) and open PRs immediately when a
+# vulnerability has a fix. The schedule/cooldown below only applies to
+# routine version updates, never to security fixes.
+version: 2
+updates:
+  # npm/Yarn workspaces (root package.json + yarn.lock cover packages/*)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
+    groups:
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Majors land in their own PR so breaking changes get a real review
+      # instead of hiding inside the weekly minor/patch bundle.
+      npm-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
+
+  # Docker base images. Dependabot scans Dockerfile* files in the
+  # directory, which covers Dockerfile.node, Dockerfile.nginx and
+  # Dockerfile.postgres. Note: floating tags (node:18, nginx:stable,
+  # postgres:15) only get PRs when a newer matching tag appears; pinning
+  # to specific patch tags (as in PR #11 for node) makes patch-level
+  # security bumps show up here.
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      docker-base-images:
+        patterns:
+          - "*"
+
+  # GitHub Actions used in .github/workflows (currently several majors
+  # behind: actions/checkout@v3, actions/setup-node@v3, docker/*-action@v2)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # docker-compose ecosystem is intentionally not enabled yet: compose
+  # images are untagged/:latest (seanye24/qbhub-*, certbot/certbot), so
+  # there is no version for Dependabot to bump. Pin image tags first,
+  # then add a "docker-compose" entry for directory "/".
